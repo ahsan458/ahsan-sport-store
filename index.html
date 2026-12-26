@@ -65,7 +65,7 @@ function ownerShowBottomNav(show){document.getElementById('ownerBottomNav')?.cla
 function ownerGoTo(where){
  if(!ownerDb||document.getElementById('ownerManager').classList.contains('owner-hidden'))return;
  let target;
- if(where==='profile')target=document.getElementById('ownerProfileCard');
+ if(where==='profile')target=document.getElementById('ownerAddCard');
  else if(where==='visits'){document.getElementById('ownerVisitsPanel').classList.remove('owner-hidden');target=document.getElementById('ownerVisitsPanel');ownerRefreshVisits()}
  else if(where==='add')target=document.getElementById('ownerAddCard');
  else if(where==='products')target=document.getElementById('ownerListCard');
