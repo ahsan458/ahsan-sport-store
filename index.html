@@ -114,7 +114,7 @@ customerDb.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(custo
 
 let appUser=null,appIsAdmin=false,appTabNow='posts';
 function hideAllAppPanels(){['items','customerPanel','customerOrdersPanel','customerAlertsPanel','ownerPanel','ownerOrdersPanel','ownerVisitsPanel'].forEach(id=>document.getElementById(id)?.classList.add('app-view-hidden'));}
-function setAppTab(tab){
+async function setAppTab(tab){
  appTabNow=tab;document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  hideAllAppPanels();
  if(tab==='posts'){if(!appUser){document.getElementById('customerPanel').classList.remove('app-view-hidden','owner-hidden');return}document.getElementById('items').classList.remove('app-view-hidden');document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});return}
