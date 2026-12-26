@@ -90,7 +90,7 @@ function setAppTab(tab){
  if(tab==='posts'){document.getElementById('items').classList.remove('app-view-hidden');document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});}
  if(tab==='orders'){const id=appIsAdmin?'ownerOrdersPanel':'customerOrdersPanel';document.getElementById(id).classList.remove('app-view-hidden');if(appIsAdmin)loadOwnerOrders();else loadCustomerOrders();}
  if(tab==='alerts'){const id=appIsAdmin?'ownerPanel':'customerAlertsPanel';document.getElementById(id).classList.remove('app-view-hidden');if(appIsAdmin){owner$('Manager').classList.remove('owner-hidden');ownerRefreshVisits();} }
- if(tab==='profile'){if(appIsAdmin){document.getElementById('ownerPanel').classList.remove('app-view-hidden');owner$('Login').classList.add('owner-hidden');owner$('Manager').classList.remove('owner-hidden');}else{document.getElementById('customerPanel').classList.remove('app-view-hidden');customer$('Auth').classList.add('owner-hidden');customerShowProfile();}}
+ if(tab==='profile'){if(appIsAdmin){document.getElementById('ownerPanel').classList.remove('app-view-hidden');owner$('Login').classList.add('owner-hidden');owner$('Manager').classList.remove('owner-hidden');ownerLoadProfile();}else{document.getElementById('customerPanel').classList.remove('app-view-hidden');customer$('Auth').classList.add('owner-hidden');customerShowProfile();}}
 }
 document.querySelectorAll('#bottomNav button').forEach(b=>b.addEventListener('click',()=>setAppTab(b.dataset.tab)));
 async function appCheckSession(){
