@@ -41,7 +41,29 @@ function ownerClear(){owner$('ProductForm').reset();owner$('Pid').value='';owner
 function ownerCsv(v){return v.split(',').map(x=>x.trim()).filter(Boolean)}
 function ownerEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function ownerRefresh(){const {data,error}=await ownerDb.from('products').select('*').order('created_at',{ascending:false});if(error){ownerSay(error.message);return}ownerProductsCache=data||[];owner$('Products').innerHTML=ownerProductsCache.length?ownerProductsCache.map(p=>'<div class="owner-item"><div><b>'+ownerEsc(p.name)+'</b><br><small>'+(p.gender==='men'?'پیاوان':'خانمان')+' · '+Number(p.price).toLocaleString('en-US')+' دینار · گەیاندن '+Number(p.delivery_fee??5000).toLocaleString('en-US')+'</small></div><div><button type="button" class="secondary" onclick="ownerEditProduct(\''+p.id+'\')">دەستکاری</button><button type="button" class="danger" onclick="ownerRemoveProduct(\''+p.id+'\')">سڕینەوە</button></div></div>').join(''):'هیچ کاڵایەک زیاد نەکراوە.'}
-window.ownerEditProduct=id=>{const p=ownerProductsCache.find(x=>x.id===id);if(!p)return;owner$('Pid').value=p.id;owner$('Name').value=p.name;owner$('Gender').value=p.gender;owner$('Price').value=p.price;owner$('DeliveryFee').value=p.delivery_fee??5000;owner$('Description').value=p.description||'';owner$('Sizes').value=(p.sizes||[]).join(', ');owner$('Colors').value=(p.colors||[]).join(', ');owner$('ProductForm').scrollIntoView({behavior:'smooth',block:'start'})};
+window.ownerEditProduct=async id=>{
+ try{
+  let p=ownerProductsCache.find(x=>String(x.id)===String(id));
+  if(!p){
+   const {data,error}=await ownerDb.from('products').select('*').eq('id',id).single();
+   if(error)throw error;p=data;
+  }
+  owner$('Pid').value=p.id;
+  owner$('Name').value=p.name||'';
+  owner$('Gender').value=p.gender||'men';
+  owner$('Price').value=p.price??'';
+  owner$('DeliveryFee').value=p.delivery_fee??5000;
+  owner$('Description').value=p.description||'';
+  owner$('Sizes').value=Array.isArray(p.sizes)?p.sizes.join(', '):(p.sizes||'');
+  owner$('Colors').value=Array.isArray(p.colors)?p.colors.join(', '):(p.colors||'');
+  const title=document.querySelector('#ownerAddCard h2');
+  if(title)title.textContent='دەستکاریکردنی پێڵاو';
+  const save=owner$('ProductForm').querySelector('button[type="submit"]');
+  if(save)save.textContent='پاشەکەوتکردنی گۆڕانکارییەکان';
+  ownerSay('زانیاری پێڵاوەکە هێنرا؛ ئێستا دەستکاری بکە.');
+  document.getElementById('ownerAddCard').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(err){ownerSay('نەتوانرا پێڵاوەکە بکرێتەوە بۆ دەستکاری: '+(err?.message||String(err)))}
+};
 window.ownerRemoveProduct=async id=>{if(!confirm('ئایا دڵنیایت لە سڕینەوەی ئەم کاڵایە؟'))return;const {error}=await ownerDb.from('products').delete().eq('id',id);if(error)ownerSay(error.message);else{ownerSay('کاڵاکە سڕایەوە.');await ownerRefresh();await loadProducts()}};
 
 async function ownerLoadProfile(){const {data:{user}}=await ownerDb.auth.getUser();if(!user)return;let {data:profile}=await ownerDb.from('profiles').select('full_name,avatar_url').eq('user_id',user.id).maybeSingle();if(!profile){const full_name=user.user_metadata?.full_name||'AHSAN SPORT';await ownerDb.from('profiles').upsert({user_id:user.id,full_name},{onConflict:'user_id'});profile={full_name,avatar_url:null}}document.getElementById('ownerProfileName').value=profile.full_name||'';let src='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23222222"/%3E%3Ctext x="50" y="62" font-size="44" text-anchor="middle" fill="%23e8c84b"%3EAS%3C/text%3E%3C/svg%3E';if(profile.avatar_url){const {data}=await ownerDb.storage.from('profile-avatars').createSignedUrl(profile.avatar_url,3600);if(data?.signedUrl)src=data.signedUrl}document.getElementById('ownerAvatar').src=src}
