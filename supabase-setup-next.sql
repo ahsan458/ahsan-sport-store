@@ -107,6 +107,20 @@ create table if not exists public.store_order_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- This table may already exist from an earlier setup with a different shape.
+-- Add missing storefront fields without deleting any existing rows.
+alter table public.store_order_requests add column if not exists customer_id uuid references auth.users(id) on delete cascade;
+alter table public.store_order_requests add column if not exists product_id uuid references public.products(id) on delete set null;
+alter table public.store_order_requests add column if not exists product_name text not null default '';
+alter table public.store_order_requests add column if not exists size text not null default '';
+alter table public.store_order_requests add column if not exists price integer not null default 0;
+alter table public.store_order_requests add column if not exists customer_name text not null default '';
+alter table public.store_order_requests add column if not exists customer_email text not null default '';
+alter table public.store_order_requests add column if not exists status text not null default 'pending';
+alter table public.store_order_requests add column if not exists created_at timestamptz not null default now();
+alter table public.store_order_requests add column if not exists updated_at timestamptz not null default now();
+
 alter table public.store_order_requests enable row level security;
 
 drop policy if exists "Customers can create own store order requests" on public.store_order_requests;
