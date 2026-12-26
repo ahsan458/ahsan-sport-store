@@ -94,7 +94,7 @@ using (bucket_id = 'profile-avatars' and (storage.foldername(name))[1] = auth.ui
 alter table public.products add column if not exists images text[] not null default '{}';
 alter table public.products add column if not exists video_url text;
 
-create table if not exists public.orders (
+create table if not exists public.store_order_requests (
   id uuid primary key default gen_random_uuid(),
   customer_id uuid not null references auth.users(id) on delete cascade,
   product_id uuid references public.products(id) on delete set null,
@@ -107,26 +107,26 @@ create table if not exists public.orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-alter table public.orders enable row level security;
+alter table public.store_order_requests enable row level security;
 
-drop policy if exists "Customers can create own orders" on public.orders;
-create policy "Customers can create own orders"
-on public.orders for insert to authenticated
+drop policy if exists "Customers can create own store order requests" on public.store_order_requests;
+create policy "Customers can create own store order requests"
+on public.store_order_requests for insert to authenticated
 with check (auth.uid() = customer_id);
 
-drop policy if exists "Customers can read own orders" on public.orders;
-create policy "Customers can read own orders"
-on public.orders for select to authenticated
+drop policy if exists "Customers can read own store order requests" on public.store_order_requests;
+create policy "Customers can read own store order requests"
+on public.store_order_requests for select to authenticated
 using (auth.uid() = customer_id);
 
-drop policy if exists "Admins can read all orders" on public.orders;
-create policy "Admins can read all orders"
-on public.orders for select to authenticated
+drop policy if exists "Admins can read all store order requests" on public.store_order_requests;
+create policy "Admins can read all store order requests"
+on public.store_order_requests for select to authenticated
 using (public.is_admin());
 
-drop policy if exists "Admins can update orders" on public.orders;
-create policy "Admins can update orders"
-on public.orders for update to authenticated
+drop policy if exists "Admins can update store order requests" on public.store_order_requests;
+create policy "Admins can update store order requests"
+on public.store_order_requests for update to authenticated
 using (public.is_admin())
 with check (public.is_admin());
 
