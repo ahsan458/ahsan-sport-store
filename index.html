@@ -50,7 +50,7 @@ async function customerShowProfile(){
  const fullName=profile?.full_name||user.user_metadata?.full_name||'بەکارهێنەر';
  customer$('ProfileName').textContent=fullName;
  customer$('ProfileEmail').textContent=user.email||'';
- customer$('Avatar').src=profile?.avatar_url||'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23222222"/%3E%3Ctext x="50" y="62" font-size="48" text-anchor="middle" fill="%23e8c84b"%3E%3F%3C/text%3E%3C/svg%3E';
+ let avatarSrc='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23222222"/%3E%3Ctext x="50" y="62" font-size="48" text-anchor="middle" fill="%23e8c84b"%3E%3F%3C/text%3E%3C/svg%3E';if(profile?.avatar_url){const {data:signed}=await customerDb.storage.from('profile-avatars').createSignedUrl(profile.avatar_url,3600);if(signed?.signedUrl)avatarSrc=signed.signedUrl}customer$('Avatar').src=avatarSrc;
  customer$('Auth').classList.add('owner-hidden');customer$('Profile').classList.remove('owner-hidden');
 }
 document.getElementById('customerSignupBtn').onclick=async()=>{
@@ -74,10 +74,10 @@ document.getElementById('customerSaveAvatar').onclick=async()=>{
  const ext=file.name.split('.').pop().toLowerCase(),path=user.id+'/'+crypto.randomUUID()+'.'+ext;
  const up=await customerDb.storage.from('profile-avatars').upload(path,file,{upsert:false,contentType:file.type});
  if(up.error){customerSay('هەڵە لە بارکردنی وێنە: '+up.error.message);return}
- const avatar_url=customerDb.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
+ const avatar_url=path;
  const {error}=await customerDb.from('profiles').upsert({user_id:user.id,full_name:user.user_metadata?.full_name||'بەکارهێنەر',avatar_url},{onConflict:'user_id'});
  if(error){customerSay('وێنەکە بارکرا، بەڵام پڕۆفایل نوێ نەکرایەوە: '+error.message);return}
- customer$('Avatar').src=avatar_url;customerSay('وێنەی پڕۆفایل پاشەکەوت کرا.');
+ const {data:signed}=await customerDb.storage.from('profile-avatars').createSignedUrl(path,3600);customer$('Avatar').src=signed?.signedUrl||'';customerSay('وێنەی پڕۆفایل پاشەکەوت کرا.');
 };
 document.getElementById('customerLogout').onclick=async()=>{await customerDb.auth.signOut();customer$('Profile').classList.add('owner-hidden');customer$('Auth').classList.remove('owner-hidden');customerSay('چوویتە دەرەوە.')};
 customerDb.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(customerShowProfile,0)});
