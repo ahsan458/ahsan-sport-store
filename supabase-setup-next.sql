@@ -97,7 +97,6 @@ alter table public.products add column if not exists video_url text;
 create table if not exists public.store_order_requests (
   id uuid primary key default gen_random_uuid(),
   customer_id uuid not null references auth.users(id) on delete cascade,
-  product_id uuid references public.products(id) on delete set null,
   product_name text not null,
   size text not null default '',
   price integer not null check (price >= 0),
@@ -111,7 +110,6 @@ create table if not exists public.store_order_requests (
 -- This table may already exist from an earlier setup with a different shape.
 -- Add missing storefront fields without deleting any existing rows.
 alter table public.store_order_requests add column if not exists customer_id uuid references auth.users(id) on delete cascade;
-alter table public.store_order_requests add column if not exists product_id uuid references public.products(id) on delete set null;
 alter table public.store_order_requests add column if not exists product_name text not null default '';
 alter table public.store_order_requests add column if not exists size text not null default '';
 alter table public.store_order_requests add column if not exists price integer not null default 0;
