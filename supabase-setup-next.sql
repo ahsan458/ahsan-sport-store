@@ -195,3 +195,7 @@ create policy "Admins can delete product videos"
 on storage.objects for delete to authenticated
 using (bucket_id = 'product-videos' and public.is_admin());
 
+
+
+-- Allow signed-in customers to read and manage only their own profile rows (RLS policies above still apply).
+grant select, insert, update on table public.profiles to authenticated;
