@@ -152,6 +152,10 @@ create table if not exists public.site_visits (
   visitor_key text not null,
   visited_at timestamptz not null default now()
 );
+-- Support an older site_visits table without deleting existing visit records.
+alter table public.site_visits add column if not exists visitor_key text;
+alter table public.site_visits add column if not exists visited_at timestamptz not null default now();
+
 alter table public.site_visits enable row level security;
 
 drop policy if exists "Visitors can record a visit" on public.site_visits;
