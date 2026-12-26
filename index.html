@@ -64,16 +64,30 @@ document.getElementById('grid').addEventListener('click',e=>{const img=e.target.
 function ownerShowBottomNav(show){document.getElementById('ownerBottomNav')?.classList.toggle('owner-hidden',!show)}
 function ownerGoTo(where){
  const manager=document.getElementById('ownerManager');
- if(!ownerDb||!manager||manager.classList.contains('owner-hidden')){ownerSay('تکایە سەرەتا وەک ئەدمین بچۆ ژوورەوە.');return}
+ if(!manager||manager.classList.contains('owner-hidden')){
+  document.getElementById('ownerPanel')?.classList.remove('owner-hidden');
+  ownerSay('تکایە سەرەتا وەک ئەدمین بچۆ ژوورەوە.');
+  return;
+ }
  const targets={profile:'ownerProfileCard',visits:'ownerVisitsPanel',add:'ownerAddCard',products:'ownerListCard'};
  const target=document.getElementById(targets[where]);
- if(!target){ownerSay('ئەم بەشە نەدۆزرایەوە.');return}
+ if(!target){ownerSay('ئەم بەشە نەدۆزرایەوە.');return;}
  target.classList.remove('owner-hidden');
  if(where==='visits')ownerRefreshVisits();
  if(where==='products')ownerRefresh();
- target.scrollIntoView({behavior:'smooth',block:'start'});
+ requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));
  if(where==='add')document.getElementById('ownerName')?.focus({preventScroll:true});
 }
+window.ownerGoTo=ownerGoTo;
+document.querySelectorAll('#ownerBottomNav button').forEach((button,index)=>{
+ const views=['profile','visits','add','products'];
+ button.removeAttribute('onclick');
+ button.addEventListener('click',event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  ownerGoTo(views[index]);
+ });
+});
 
 let logoTapCount=0,logoTapTimer;
 document.querySelector('.app-header .logo').addEventListener('click',async()=>{
