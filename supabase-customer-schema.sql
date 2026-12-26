@@ -52,14 +52,16 @@ for each row execute procedure public.handle_new_customer_profile();
 
 -- Profile photo storage: public can view photos; each customer can manage only their own folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('profile-avatars', 'profile-avatars', true, 5242880, array['image/jpeg','image/png','image/webp'])
+values ('profile-avatars', 'profile-avatars', false, 5242880, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update
-set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+set public = false, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 drop policy if exists "Public can view profile avatars" on storage.objects;
-create policy "Public can view profile avatars"
+drop policy if exists "Customers can view own avatar" on storage.objects;
+create policy "Customers can view own avatar"
 on storage.objects for select
-using (bucket_id = 'profile-avatars');
+to authenticated
+using (bucket_id = 'profile-avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
 drop policy if exists "Customers can upload own avatar" on storage.objects;
 create policy "Customers can upload own avatar"
