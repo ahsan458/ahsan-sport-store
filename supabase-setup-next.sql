@@ -119,6 +119,11 @@ alter table public.store_order_requests add column if not exists status text not
 alter table public.store_order_requests add column if not exists created_at timestamptz not null default now();
 alter table public.store_order_requests add column if not exists updated_at timestamptz not null default now();
 
+-- Remove the legacy incompatible FK (products.id is bigint, not uuid).
+-- This does not delete order rows or product rows.
+alter table public.store_order_requests
+  drop constraint if exists store_order_requests_product_id_fkey;
+
 alter table public.store_order_requests enable row level security;
 
 drop policy if exists "Customers can create own store order requests" on public.store_order_requests;
