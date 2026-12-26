@@ -10,11 +10,15 @@ create table if not exists public.products (
   sizes text[] not null default '{}',
   colors text[] not null default '{}',
   price integer not null check (price >= 0),
+  delivery_fee integer not null default 5000 check (delivery_fee >= 0),
   image_url text,
   active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
-);
+ );
+
+-- Existing products receive the default delivery fee of 5,000 IQD.
+alter table public.products add column if not exists delivery_fee integer not null default 5000 check (delivery_fee >= 0);
 
 alter table public.products enable row level security;
 
